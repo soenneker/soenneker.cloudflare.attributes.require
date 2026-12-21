@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using System;
 using Soenneker.Cloudflare.Attributes.Require.Abstract;
 using Soenneker.Cloudflare.Validators.Request.Abstract;
 using Soenneker.Enums.DeployEnvironment;
@@ -15,6 +16,10 @@ namespace Soenneker.Cloudflare.Attributes.Require;
 /// <inheritdoc cref="IRequireCloudflareAttribute" />
 public sealed class RequireCloudflareFilter : IRequireCloudflareAttribute
 {
+    private static readonly Action<ILogger, System.Net.IPAddress?, Exception?> _logBlocked =
+        LoggerMessage.Define<System.Net.IPAddress?>(LogLevel.Warning, default, "Blocked non-Cloudflare request from {Ip}", new LogDefineOptions { SkipEnabledCheck = true });
+
+    private static readonly StatusCodeResult _forbidden = new(StatusCodes.Status403Forbidden);
     private readonly ILogger<RequireCloudflareFilter> _logger;
     private readonly ICloudflareRequestValidator _validator;
     private readonly bool _exclude;
@@ -40,8 +45,9 @@ public sealed class RequireCloudflareFilter : IRequireCloudflareAttribute
 
         if (!await _validator.IsFromCloudflare(context.HttpContext, context.HttpContext.RequestAborted).NoSync())
         {
-            _logger.LogWarning("Blocked non-Cloudflare request from {Ip}", context.HttpContext.Connection.RemoteIpAddress);
-            context.Result = new StatusCodeResult(StatusCodes.Status403Forbidden);
+            if (_logger.IsEnabled(LogLevel.Warning))
+                _logBlocked(_logger, context.HttpContext.Connection.RemoteIpAddress, null);
+            context.Result = _forbidden;
         }
     }
 }
