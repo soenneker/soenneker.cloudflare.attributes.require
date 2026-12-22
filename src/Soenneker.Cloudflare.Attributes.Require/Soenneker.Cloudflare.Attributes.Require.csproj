@@ -50,8 +50,8 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Soenneker.Cloudflare.Validators.Request" Version="11.0.537" PrivateAssets="analyzers;build" />
+        <PackageReference Include="Soenneker.Cloudflare.Validators.Request" Version="11.0.539" PrivateAssets="analyzers;build" />
         <PackageReference Include="Soenneker.Enums.DeployEnvironment" Version="11.0.281" />
-        <PackageReference Include="Soenneker.Extensions.Configuration" Version="11.0.926" />
+        <PackageReference Include="Soenneker.Extensions.Configuration" Version="11.0.927" />
     </ItemGroup>
 </Project>
